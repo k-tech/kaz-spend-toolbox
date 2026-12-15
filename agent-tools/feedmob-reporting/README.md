@@ -6,7 +6,7 @@
 
 先确认本人环境已发现 `feedmob-reporting` 并查看当前只读工具 schema、身份和对象权限；仅通过本人受保护的认证方式访问，不安装配置或复制凭据。源码包括本地服务和 Admin 的远程服务，实际部署、认证和权限未知。
 
-按问题选最少工具：查对象可用 `get_click_urls`（有分页时取齐）；查规则可用 `get_click_url_histories`、`get_direct_spend_requests`；查已录入记录可用 `get_direct_spends`；查日报可用 `get_client_report_spend_report_names` 和 `get_client_report_spends`。名称和 schema 以实际发现为准。静态研究显示前者 `get_click_url_histories` 的 `click_url_ids` 是整数数组，而 `get_direct_spends` 是字符串数组；不得把不同系统的内部 ID 混用。`get_direct_spends` 不返回 created_at、created_by、币种或分页状态，不能证明结果完整，也不能推断创建人。
+按问题选最少工具：查对象可用 `get_click_urls`（有分页时取齐）；查规则可用 `get_click_url_histories`、`get_direct_spend_requests`；查已录入记录可用 `get_direct_spends`；查日报可用 `get_client_report_spend_report_names` 和 `get_client_report_spends`。名称和 schema 以实际发现为准。**不要用 `get_campaigns` 取 campaign 信息**：截至 2026-11-20 复测，它返回的是 `#<Campaign:0x…>` 这样的字符串，读不出字段（见 [AI-2908](https://mobius.feedmob.com/issue/AI-2908)）；改用 `get_click_urls` 返回的 `campaign_id` 和 `campaign_name`。静态研究显示前者 `get_click_url_histories` 的 `click_url_ids` 是整数数组，而 `get_direct_spends` 是字符串数组；不得把不同系统的内部 ID 混用。`get_direct_spends` 不返回 created_at、created_by、币种或分页状态，不能证明结果完整，也不能推断创建人。
 
 服务器同时有写工具和单家 Partner 报表工具；默认流程不使用它们。`partner_net_spends/report_ids` 的 GET 可能创建外部报表，其他网关分支的下游副作用未知；均不纳入默认流程。Spend Lens 查询也可能触发异步外部报告，出现相关行为或要求时停止并记录。
 
